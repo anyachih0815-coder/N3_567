@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大家の日語 - 第 5~7 課 (N3 模擬全功能網)</title>
+    <link rel="stylesheet" href="japan.css">
+    <style>
+        /* 閱讀專屬樣式 */
+        .reading-article {
+            background-color: #fafafa;
+            border-left: 5px solid #4a90e2;
+            padding: 15px 20px;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            line-height: 1.9;
+            text-align: left;
+            margin: 15px 0;
+            color: #2c3e50;
+        }
+        .reading-question {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: left;
+            margin-top: 15px;
+            color: #1a252f;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌸 日語自主學習 (第 5, 6, 7 課 + N3 閱讀考題)</h1>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'vocab-quiz')">🎲 單字卡片</button>
+            <button class="tab-btn" onclick="switchTab(event, 'reading-quiz')">📖 N3 閱讀理解測驗</button>
+            <button class="tab-btn" onclick="switchTab(event, 'n3-quiz')">🎯 N3 語彙文法</button>
+            <button class="tab-btn" onclick="switchTab(event, 'handwriting-quiz')">✍️ 手寫測驗</button>
+            <button class="tab-btn" onclick="switchTab(event, 'speaking-quiz')">🎤 口說測驗</button>
+            <button class="tab-btn" onclick="switchTab(event, 'verb-practice')">⚡ 動詞練習</button>
+            <button class="tab-btn" onclick="switchTab(event, 'list')">📚 全部單字</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- 1. 基本單字卡片抽考 -->
+        <section id="vocab-quiz-section" class="card tab-content active">
+            <div class="mode-selector">
+                <label><input type="radio" name="vocabMode" value="jp-zh" checked onchange="setVocabMode('jp-zh')"> 看日文猜中文</label>
+                <label><input type="radio" name="vocabMode" value="zh-jp" onchange="setVocabMode('zh-jp')"> 看中文猜日文</label>
+            </div>
+            <div class="quiz-header">
+                <span class="badge" id="vocab-category">單字類別</span>
+                <button class="btn-sound" onclick="speakVocab()">🔊 聽發音</button>
+            </div>
+            
+            <div class="card-body">
+                <p class="quiz-prompt" id="vocab-prompt-label">請猜出意思是：</p>
+                <h2 id="vocab-question-text">載入中...</h2>
+                <div id="vocab-answer-container" class="answer-container hidden">
+                    <hr>
+                    <p id="vocab-answer-text" class="meaning"></p>
+                    <p id="vocab-extra-text" class="sub-meaning"></p>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-secondary" onclick="toggleVocabAnswer()">👁️ 顯示/隱藏答案</button>
+                <button class="btn btn-primary" onclick="nextVocabQuestion()">🎲 下一題 (隨機)</button>
+            </div>
+        </section>
+
+        <!-- 2. 新增：N3 模擬閱讀理解 (第 5~7 課主題) -->
+        <section id="reading-quiz-section" class="card tab-content">
+            <div class="quiz-header">
+                <h2>📖 N3 閱讀理解 (読解)</h2>
+                <button class="btn-sound" onclick="speakReadingArticle()">🔊 朗讀短文</button>
+            </div>
+
+            <div class="card-body" style="padding-top: 5px;">
+                <p class="quiz-prompt">請閱讀下方短文，並回答問題：</p>
+                
+                <div class="reading-article" id="reading-article-box">
+                    <!-- 由 JS 自動塞入短文 -->
+                </div>
+
+                <div class="reading-question" id="reading-question-text">
+                    <!-- 問題 -->
+                </div>
+
+                <div class="options-grid" id="reading-options-container">
+                    <!-- 選項 -->
+                </div>
+
+                <div id="reading-feedback-container" class="feedback-box hidden">
+                    <div id="reading-feedback-status" class="feedback-status"></div>
+                    <div id="reading-feedback-detail" class="feedback-detail"></div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-primary" onclick="nextReadingQuestion()">🎲 下一篇閱讀文章</button>
+            </div>
+        </section>
+
+        <!-- 3. N3 全考型題庫 (語彙文法) -->
+        <section id="n3-quiz-section" class="card tab-content">
+            <div class="quiz-header">
+                <h2>🎯 JLPT N3 語彙文法題</h2>
+                <span class="badge" id="n3-type-badge">考題類型</span>
+            </div>
+
+            <div class="card-body">
+                <p class="quiz-prompt" id="n3-prompt">請選擇正確答案：</p>
+                <h2 id="n3-question-text" style="font-size: 1.6rem; line-height: 1.8;">題目載入中...</h2>
+
+                <div class="options-grid" id="n3-options-container">
+                    <!-- 選項按鈕由 JS 自動產生 -->
+                </div>
+
+                <div id="n3-feedback-container" class="feedback-box hidden">
+                    <div id="n3-feedback-status" class="feedback-status"></div>
+                    <div id="n3-feedback-detail" class="feedback-detail"></div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-primary" onclick="nextN3Question()">🎲 下一題 N3 考題</button>
+            </div>
+        </section>
+
+        <!-- 4. 手寫/打字測驗 -->
+        <section id="handwriting-quiz-section" class="card tab-content">
+            <div class="quiz-header">
+                <h2>✍️ 手寫與打字測驗</h2>
+                <span class="review-badge" id="hw-review-badge">待複習錯題：0</span>
+            </div>
+
+            <div class="card-body">
+                <span class="badge" id="hw-category">類別</span>
+                <p class="quiz-prompt" style="margin-top: 10px;">請輸入相對應的日文（平假名/片假名/漢字）：</p>
+                <h2 id="hw-question">題目載入中...</h2>
+
+                <div class="input-section">
+                    <input type="text" id="hw-user-input" placeholder="請在此輸入日文答案..." autocomplete="off">
+                    <button class="btn btn-primary" onclick="checkHandwritingAnswer()">🔍 比對手寫答案</button>
+                </div>
+
+                <div id="hw-feedback-container" class="feedback-box hidden">
+                    <div id="hw-feedback-status" class="feedback-status"></div>
+                    <div id="hw-feedback-detail" class="feedback-detail"></div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-secondary" onclick="nextHandwritingQuestion()">⏭️ 略過此題</button>
+                <button class="btn btn-primary" onclick="nextHandwritingQuestion()">🎲 下一題</button>
+            </div>
+        </section>
+
+        <!-- 5. 口說測驗 -->
+        <section id="speaking-quiz-section" class="card tab-content">
+            <div class="quiz-header">
+                <h2>🎤 口說測驗</h2>
+                <span class="review-badge" id="spk-review-badge">待複習錯題：0</span>
+            </div>
+
+            <div class="card-body">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="badge" id="spk-category">類別</span>
+                    <button class="btn-sound" onclick="speakCurrentSpeakingAnswer()">🔊 聽正確發音</button>
+                </div>
+                
+                <p class="quiz-prompt" style="margin-top: 10px;">請用日文唸出下列意思：</p>
+                <h2 id="spk-question">題目載入中...</h2>
+
+                <div class="speech-section">
+                    <button class="btn btn-speech" id="mic-btn" onclick="startSpeechRecognition()">🎤 開始口說比對</button>
+                    <p id="speech-result" class="speech-result-text">語音識別結果：尚未錄音</p>
+                </div>
+
+                <div id="spk-feedback-container" class="feedback-box hidden">
+                    <div id="spk-feedback-status" class="feedback-status"></div>
+                    <div id="spk-feedback-detail" class="feedback-detail"></div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-secondary" onclick="nextSpeakingQuestion()">⏭️ 略過此題</button>
+                <button class="btn btn-primary" onclick="nextSpeakingQuestion()">🎲 下一題</button>
+            </div>
+        </section>
+
+        <!-- 6. 動詞變化練習 -->
+        <section id="verb-practice-section" class="card tab-content">
+            <h2>⚡ 動詞三型態練習 (ます形 / 辭書形 / ない形)</h2>
+            <p class="hint-text">訓練動詞基礎轉換，點擊卡片可查看形態對照！</p>
+            
+            <div class="card-body verb-card">
+                <span class="badge" id="verb-group">動詞分類</span>
+                <h2 id="verb-masu">載入中...</h2>
+                <p id="verb-meaning" class="sub-meaning"></p>
+
+                <div id="verb-answer-container" class="answer-container hidden">
+                    <hr>
+                    <div class="verb-grid">
+                        <div><strong>ます形：</strong><span id="verb-ans-masu"></span></div>
+                        <div><strong>辭書形 (原形)：</strong><span id="verb-ans-dict"></span></div>
+                        <div><strong>ない形 (否定)：</strong><span id="verb-ans-nai"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button class="btn btn-secondary" onclick="toggleVerbAnswer()">👁️ 查看變化</button>
+                <button class="btn btn-primary" onclick="nextVerbQuestion()">🎲 下一個動詞</button>
+            </div>
+        </section>
+
+        <!-- 7. 全部單字列表 -->
+        <section id="list-section" class="card tab-content">
+            <h2>📚 第 5、6、7 課單字總覽</h2>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="搜尋日文、平假名或中文..." oninput="filterWords()">
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>發音</th>
+                            <th>假名 / 外來語</th>
+                            <th>漢字</th>
+                            <th>中文翻譯</th>
+                        </tr>
+                    </thead>
+                    <tbody id="word-table-body">
+                        <!-- JS 動態填入 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="japan.js"></script>
+</body>
+</html>
